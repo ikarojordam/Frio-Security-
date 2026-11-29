@@ -1,0 +1,19 @@
+{
+  "name": "frio-security-mind-standalone",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Frio Security Mind standalone — segurança, linguagem natural, auditoria, recovery e Supabase, sem Frio Manager.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.86.0",
+    "discord.js": "^14.24.2",
+    "express": "^5.1.0"
+  }
+}
