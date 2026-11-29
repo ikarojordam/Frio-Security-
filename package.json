@@ -1,6 +1,6 @@
 {
   "name": "frio-security-mind-standalone",
-  "version": "0.0.2-beta.3",
+  "version": "0.0.2-beta.4",
   "private": true,
   "description": "Frio Security v0.0.1 Beta — Log Studio, DEV Global Logs, Mind, Central e segurança defensiva",
   "main": "index.js",

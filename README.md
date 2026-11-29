@@ -118,3 +118,11 @@ Relatórios de membros ficam limitados à guild autorizada e são enviados em DM
 
 ## Hotfix Beta.3 — credenciais compartilhadas
 Se o Supabase é o mesmo nos três bots, use SUPABASE_URL e a chave de servidor existente (SUPABASE_SERVICE_ROLE_KEY ou SUPABASE_KEY conforme o projeto). As duas variáveis FRIO_SHARED_* são opcionais e devem estar ambas vazias ou ambas preenchidas. A chave deve ter acesso service_role; não use anon. O SQL e as regras de licença não foram alterados.
+
+## Catálogo multi-planos — Manager Beta.7 / produtos Beta.4
+- Execute `catalog-migration.sql` **uma única vez** no Supabase compartilhado, depois de `ecosystem.sql`. Migração aditiva: mantém pedidos, licenças, verificação e dados anteriores. Importa o preço/duração antigos para um plano por aplicação.
+- Atualize e inicie Tickets e Security: registram automaticamente o ID da própria aplicação a partir do cliente autenticado. A integração não exige nova variável. Caso a identidade já registrada pertença a outro bot, a aplicação registra um aviso e não substitui o registro silenciosamente.
+- No Manager: `/loja_config > Aplicações e planos > Frio Security/Frio Tickets`. Ao abrir, sincroniza o cadastro com a identidade registrada. Crie planos com preço em reais (0.90 ou 0,90) e duração de 1 a 3650 dias. Até 25 durações distintas por produto; nenhum preço novo é inventado. Ative os planos e a aplicação. A validade continua sendo calculada a partir da confirmação do pagamento.
+- Personalize título, descrição, cor HEX e banner HTTPS, escolha o canal e publique a vitrine individual. Re-publicação no mesmo canal atualiza a mensagem rastreada; ao mudar de canal, tenta remover a publicação anterior do próprio bot. Alterações atualizam a vitrine quando a mensagem ainda está acessível; publique novamente se necessário. Remova manualmente vitrines antigas da Beta.6.
+- A área de clientes independente e as regras de pagamento continuam. O checkout usa o preço/duração do plano selecionado, verifica novamente os valores antes de criar o pedido e preserva o histórico dos pedidos existentes. Plano excluído não revoga licenças já compradas. A ativação de cada licença continua sujeita à validação existente.
+- Pagamentos de teste não liberam licenças reais. Homologação com Discord/Supabase e pagamento continua necessária.
