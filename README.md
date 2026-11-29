@@ -1,3 +1,7 @@
+# Frio Security v0.0.1 Beta — Logs
+
+Esta beta expande a `/central` com o **Log Studio**, permitindo configurar logs individualmente por evento, com canal próprio, ON/OFF, herança do canal padrão e níveis compact/full/technical.
+
 # Frio Security Mind — Standalone v4
 
 Versão independente do Frio Security. **Não possui integração com Frio Manager** nesta entrega.
@@ -52,3 +56,61 @@ Ações críticas passam por autorização, prévia/confirmação quando aplicá
 
 ## Observações
 O bot só consegue observar e restaurar o que a API do Discord, intents, permissões, hierarquia e dados de snapshot permitem. Recovery não promete restauração perfeita de estados que o Discord não expõe.
+
+
+## v5 — Central + DEV Call + Mind expandida
+- `/central` e aliases `+central`, `.central`, `!central`, `?central`.
+- `/dev` e aliases DEV.
+- `+call`, `.call`, `!call`, `?call`: painel DEV para entrar/sair da call sem gravar áudio.
+- Language Cortex ampliado com mais frases, consultas e configurações.
+- Orçamento de memória: 300 MB com PRESSURE/DEGRADED/CRITICAL.
+- Frio Manager continua removido.
+
+## Frases adicionais v5
+Exemplos reconhecidos/planejados no Cortex atual:
+- Frio, abre a central
+- Frio, onde configuro logs?
+- Frio, tá tudo seguro?
+- Frio, monitora @membro / fica de olho / vigia / bota em observação
+- Frio, para de monitorar @membro
+- Frio, bane / kika / castiga @membro
+- Frio, segurança forte / máxima / normal / equilibrada
+- Frio, só observa / não pune / só avisa
+- Frio, logs no #canal
+- Frio, faz backup / snapshot / salva o estado
+- Frio, o que aconteceu? / teve raid? / teve nuke?
+- Frio, quem apagou / quem baniu / quem deu adm?
+- Frio, qual foi sua última ação?
+- Frio, quando perguntarem X responde Y
+- Frio, se X então alerta/loga/abre incidente/snapshot
+
+Consultas forenses nunca inventam autoria quando o Audit Log não fornece evidência suficiente.
+
+
+## v0.0.1 Beta.2 — DEV Global Logs
+
+- `.devlogs aqui` / `+devlogs aqui` / `!devlogs aqui` / `?devlogs aqui`: DEV oficial define o canal central que recebe eventos de todas as guilds da instância.
+- `.devlogs status`: mostra o destino atual.
+- `.devlogs off`: desativa o encaminhamento global.
+- `.logs @usuario` (também +/!/?): gera relatório HTML baixável. Developers consultam o escopo global; owner/Administrator consultam somente a guild atual.
+- O HTML organiza auditoria + casos de moderação em timeline, com servidor, evento, papel, risco, decisão e metadados disponíveis.
+- Eventos sem executor conclusivo permanecem como não identificados.
+
+Após atualizar esta versão, execute `setup.sql` no Supabase para criar `dev_global_settings`.
+
+
+## Cache Janitor
+Limpeza automática de TTLs e referências reconstruíveis a cada 15s, sweep pesado a cada 120s e poda adaptativa em PRESSURE/DEGRADED/CRITICAL. Eyes/Reflex são preservados. O diagnóstico DEV mostra ciclos e itens removidos.
+
+
+## Personality Engine — Frio
+- Personalidade contextual: frio, observador, comediante, sarcasmo moderado, gírias e emojis ocasionais.
+- Palavrão leve é raro e só aparece em contexto casual.
+- Pulse SUSPICIOUS/DANGER/CRITICAL e linguagem de incidente desligam humor automaticamente.
+- Respostas casuais não substituem evidência, autorização, Audit Log ou decisões do Frio Mind.
+- Segurança e clareza sempre têm prioridade sobre personalidade.
+
+
+## Integração Frio Manager (beta)
+Configure FRIO_SHARED_URL e FRIO_SHARED_SERVICE_KEY. Execute ecosystem.sql uma única vez no banco compartilhado, além das migrações originais deste produto no seu banco próprio. A licença ativa e não expirada é obrigatória para funcionalidades do servidor. A ativação verifica se o comprador é dono ou possui ManageGuild. O heartbeat informa disponibilidade ao Manager. A pausa é lógica e tem latência de cache de até 15s (ações em andamento podem terminar); não desliga a aplicação. Instalações anteriores devem ser migradas antes da implantação. Nenhum pagamento de teste libera Premium. Testes de integração ao vivo ainda são necessários.
+Relatórios de membros ficam limitados à guild autorizada e são enviados em DM; central global recebe alertas operacionais sem identificadores de membros.
