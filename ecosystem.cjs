@@ -1,7 +1,20 @@
 'use strict';
 const {createClient}=require('@supabase/supabase-js');
 const {PermissionFlagsBits}=require('discord.js');
-function integrationDb(){const url=process.env.FRIO_SHARED_URL,key=process.env.FRIO_SHARED_SERVICE_KEY;if(!url||!key)throw Error('Configure FRIO_SHARED_URL e FRIO_SHARED_SERVICE_KEY');return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(u,o={})=>fetch(u,{...o,signal:AbortSignal.timeout(12000)})}});}
+// O banco comercial pode ser o mesmo banco original. Um banco separado é opcional.
+function integrationCredentials(env=process.env){
+ const text=v=>String(v||'').trim();
+ const sharedUrl=text(env.FRIO_SHARED_URL), sharedKey=text(env.FRIO_SHARED_SERVICE_KEY);
+ if(sharedUrl||sharedKey){
+  if(!sharedUrl||!sharedKey)throw Error('Banco comercial separado: preencha as duas variáveis FRIO_SHARED_* ou deixe ambas vazias para usar o Supabase original.');
+  return {url:sharedUrl,key:sharedKey};
+ }
+ const url=text(env.SUPABASE_URL),key=text(env.SUPABASE_SERVICE_ROLE_KEY)||text(env.SUPABASE_KEY);
+ if(!url||!key)throw Error('Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_KEY com acesso service_role).');
+ return {url,key};
+}
+function integrationConfigured(){try{integrationCredentials();return true;}catch{return false;}}
+function integrationDb(){const {url,key}=integrationCredentials();return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{transport:require('ws')},global:{fetch:(u,o={})=>fetch(u,{...o,signal:AbortSignal.timeout(12000)})}});}
 async function result(q){const {data,error}=await q;if(error)throw Error(error.code||'database_error');return data;}
 async function audit(db,action,row={}){await result(db.from('frio_audit').insert({action,...row}));}
 function productGate(client,product){const db=integrationDb(),cache=new Map(),inFlight=new Map();let ticking=false;const ttl=15000;const valid=r=>r?.state==='active'&&Date.parse(r.expires_at)>Date.now();
@@ -10,4 +23,4 @@ function productGate(client,product){const db=integrationDb(),cache=new Map(),in
  async function tick(){if(ticking)return;ticking=true;try{for(const g of client.guilds.cache.values()){const row=await lookup(g.id,true);if(!row)continue;if(row.state==='pending')await activate(g,row);if(valid(row))await result(db.from('frio_licenses').update({heartbeat_at:new Date().toISOString()}).eq('id',row.id).eq('revision',row.revision).eq('state','active'));}}catch(e){console.warn('[LICENCE HEARTBEAT]',e.message);}finally{ticking=false;}}
  client.once('clientReady',()=>{void tick();setInterval(tick,45000).unref();});client.on('guildCreate',async g=>{try{await activate(g,await lookup(g.id,true));}catch(e){console.warn('[INSTALL]',e.message);}});client.on('guildDelete',g=>cache.delete(g.id));setInterval(()=>{for(const [id,v] of cache)if(Date.now()-v.ts>120000)cache.delete(id);},30000).unref();
  return {enabled:async gid=>Boolean(gid&&valid(await lookup(gid))),status:lookup};}
-module.exports={integrationDb,result,audit,productGate};
+module.exports={integrationDb,integrationConfigured,integrationCredentials,result,audit,productGate};

@@ -46,7 +46,7 @@ const ENV = Object.freeze({
   TOKEN: process.env.DISCORD_TOKEN || '',
   CLIENT_ID: process.env.DISCORD_CLIENT_ID || '',
   SUPABASE_URL: process.env.SUPABASE_URL || '',
-  SUPABASE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  SUPABASE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '',
   PORT: Number(process.env.PORT || 10000),
   PREFIX: process.env.PREFIX || '+',
   NODE_ENV: process.env.NODE_ENV || 'production',
@@ -118,7 +118,7 @@ const licenseGate=require('./ecosystem.cjs').productGate(client,'security');
 const db = ENV.SUPABASE_URL && ENV.SUPABASE_KEY
   ? createClient(ENV.SUPABASE_URL, ENV.SUPABASE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
-      realtime: { params: { eventsPerSecond: 2 } },
+      realtime: { transport: require('ws'), params: { eventsPerSecond: 2 } },
     })
   : null;
 

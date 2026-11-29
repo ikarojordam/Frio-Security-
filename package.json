@@ -1,8 +1,8 @@
 {
   "name": "frio-security-mind-standalone",
-  "version": "0.0.2-beta.1",
+  "version": "0.0.2-beta.3",
   "private": true,
-  "description": "Frio Security v0.0.1 Beta \u2014 Log Studio, DEV Global Logs, Mind, Central e seguran\u00e7a defensiva",
+  "description": "Frio Security v0.0.1 Beta — Log Studio, DEV Global Logs, Mind, Central e segurança defensiva",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -15,6 +15,7 @@
     "@supabase/supabase-js": "^2.86.0",
     "discord.js": "^14.24.2",
     "express": "^5.1.0",
-    "@discordjs/voice": "^0.18.0"
+    "@discordjs/voice": "^0.18.0",
+    "ws": "^8.18.3"
   }
 }

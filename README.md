@@ -112,5 +112,9 @@ Limpeza automática de TTLs e referências reconstruíveis a cada 15s, sweep pes
 
 
 ## Integração Frio Manager (beta)
-Configure FRIO_SHARED_URL e FRIO_SHARED_SERVICE_KEY. Execute ecosystem.sql uma única vez no banco compartilhado, além das migrações originais deste produto no seu banco próprio. A licença ativa e não expirada é obrigatória para funcionalidades do servidor. A ativação verifica se o comprador é dono ou possui ManageGuild. O heartbeat informa disponibilidade ao Manager. A pausa é lógica e tem latência de cache de até 15s (ações em andamento podem terminar); não desliga a aplicação. Instalações anteriores devem ser migradas antes da implantação. Nenhum pagamento de teste libera Premium. Testes de integração ao vivo ainda são necessários.
+Se os três bots utilizam o mesmo Supabase, mantenha FRIO_SHARED_URL e FRIO_SHARED_SERVICE_KEY vazias: a integração usa as credenciais originais. Para um banco comercial separado, configure ambas. Execute ecosystem.sql uma única vez no banco compartilhado, além das migrações originais deste produto no seu banco próprio. A licença ativa e não expirada é obrigatória para funcionalidades do servidor. A ativação verifica se o comprador é dono ou possui ManageGuild. O heartbeat informa disponibilidade ao Manager. A pausa é lógica e tem latência de cache de até 15s (ações em andamento podem terminar); não desliga a aplicação. Instalações anteriores devem ser migradas antes da implantação. Nenhum pagamento de teste libera Premium. Testes de integração ao vivo ainda são necessários.
 Relatórios de membros ficam limitados à guild autorizada e são enviados em DM; central global recebe alertas operacionais sem identificadores de membros.
+
+
+## Hotfix Beta.3 — credenciais compartilhadas
+Se o Supabase é o mesmo nos três bots, use SUPABASE_URL e a chave de servidor existente (SUPABASE_SERVICE_ROLE_KEY ou SUPABASE_KEY conforme o projeto). As duas variáveis FRIO_SHARED_* são opcionais e devem estar ambas vazias ou ambas preenchidas. A chave deve ter acesso service_role; não use anon. O SQL e as regras de licença não foram alterados.
