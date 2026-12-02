@@ -6,16 +6,17 @@
   "scripts": {
     "start": "node index.js",
     "check": "node --check index.js && node --check security.js && node --check mind.js && node --check panels.js && node --check database.js",
-    "test": "node --test mind.js security.js panels.js database.js"
+    "test": "node --test mind.js security.js panels.js database.js panels.test.js"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "discord.js": "^14.24.2",
+    "@resvg/resvg-js": "2.6.2",
     "@supabase/supabase-js": "^2.86.0",
+    "discord.js": "^14.24.2",
     "express": "^5.1.0",
-    "ws": "^8.18.3",
-    "sharp": "0.34.1"
+    "sharp": "0.34.1",
+    "ws": "^8.18.3"
   }
 }
