@@ -29,7 +29,7 @@ const colorOf=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#67c8ef';
 function wrap(s,max){const a=Array.from(safe(s));const lines=[];while(a.length){let end=Math.min(a.length,max);if(end<a.length){const pos=a.slice(0,end).lastIndexOf(' ');if(pos>=Math.floor(max/2))end=pos;}lines.push(a.splice(0,end).join('').trim());while(a[0]===' ')a.shift();}return lines.length?lines:['—'];}
 function short(s,max){const a=Array.from(safe(s));return a.length>max?a.slice(0,max-1).join('')+'…':a.join('');}
 function makeSvg({title,subtitle,rows,color,icon}){const width=1200,shown=rows.slice(0,32),cols=3,parts=[];color=colorOf(color);const chunks=[];let y=186;for(let start=0;start<shown.length;start+=cols){const cards=shown.slice(start,start+cols).map(([k,v])=>({label:wrap(k,26),value:wrap(v,22)}));const h=Math.max(110,...cards.map(c=>22+c.label.length*23+c.value.length*31+22));chunks.push({cards,y,h});y+=h+14;}const height=Math.max(420,y+60);const t=(x,y,s,size,fill='#edf6ff',weight=400)=>`<text x="${x}" y="${y}" font-family="DejaVu Sans" font-size="${size}" font-weight="${weight}" fill="${fill}">${xml(s)}</text>`;
-parts.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="100%" y2="100%"><stop stop-color="#12243a"/><stop offset="1" stop-color="#080e19"/></linearGradient></defs><rect width="1200" height="${height}" rx="24" fill="url(#bg)"/><rect x="0" y="0" width="8" height="${height}" fill="${color}"/><path d="M50 27H78V48Q78 61 64 68Q50 61 50 48Z" fill="none" stroke="${color}" stroke-width="3"/><path d="M57 46L63 52L72 39" fill="none" stroke="${color}" stroke-width="3"/>`,t(94,48,'FRIO SECURITY  /  VISUAL ENGINE V2',20,'#9ebbd4',700),t(48,112,short(title,36),38,'#f4f9ff',700),t(48,151,short(subtitle,66),23,'#adc4da'),'<path d="M48 167H1152" stroke="#31485f"/>');
+parts.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x2="100%" y2="100%"><stop stop-color="#12243a"/><stop offset="1" stop-color="#080e19"/></linearGradient></defs><rect width="1200" height="${height}" rx="24" fill="url(#bg)"/><rect x="0" y="0" width="8" height="${height}" fill="${color}"/><path d="M50 27H78V48Q78 61 64 68Q50 61 50 48Z" fill="none" stroke="${color}" stroke-width="3"/><path d="M57 46L63 52L72 39" fill="none" stroke="${color}" stroke-width="3"/>`,t(94,48,'FRIO SECURITY  /  VISUAL ENGINE V2',20,'#9ebbd4',700),t(48,112,(short(title,36).trim()||'Frio Security'),38,'#f4f9ff',700),t(48,151,short(subtitle,66),23,'#adc4da'),'<path d="M48 167H1152" stroke="#31485f"/>');
 if(icon){
   parts.push(`<image x="1065" y="56" width="88" height="88" xlink:href="data:image/png;base64,${icon.toString('base64')}"/>`);
 }
@@ -83,6 +83,18 @@ async function avatar(icon){
 
 function reportError(code){stats.failed++;stats.lastError=String(code||'unknown').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,80);console.warn('[RENDER]',stats.lastError);}
 
+function hasHeaderText(pixels,width){
+  // A cor do texto do título é exclusiva desta região, antes do avatar.
+  const scale=width/1200;
+  for(let y=Math.floor(74*scale);y<Math.ceil(115*scale);y++){
+    for(let x=Math.floor(48*scale);x<Math.floor(1040*scale);x++){
+      const offset=(y*width+x)*4;
+      if(pixels[offset]===244&&pixels[offset+1]===249&&pixels[offset+2]===255)return true;
+    }
+  }
+  return false;
+}
+
 async function draw(data){
   // Evita alocar a imagem em tamanho completo quando o bot já usa muita RAM.
   const compact=process.memoryUsage().rss>=220*1024*1024;
@@ -90,7 +102,9 @@ async function draw(data){
   const {svg}=makeSvg({...data,icon});
   const {renderAsync}=require('@resvg/resvg-js');
   const image=await renderAsync(svg,{font,fitTo:{mode:'width',value:compact?720:900}});
-  const buffer=await sharp()(image.pixels,{raw:{width:image.width,height:image.height,channels:4}})
+  const pixels=image.pixels;
+  if(!hasHeaderText(pixels,image.width))throw Error('RENDER_TEXT_MISSING');
+  const buffer=await sharp()(pixels,{raw:{width:image.width,height:image.height,channels:4}})
     .png({compressionLevel:3})
     .toBuffer();
   if(!buffer.subarray(0,8).equals(pngSignature)||buffer.length>4*1024*1024)throw Error('PNG_INVALID');
@@ -131,7 +145,7 @@ async function drainRender(){
 }
 async function render({title,subtitle,rows,color='#67c8ef',scope='',icon=null}){const data={title:safe(title),subtitle:safe(subtitle),rows:(Array.isArray(rows)?rows:[]).slice(0,32).map(([k,v])=>[safe(k),safe(v)]),color:colorOf(color),icon};const key=crypto.createHash('sha256').update(JSON.stringify([scope,data])).digest('hex');const cached=images.get(key);if(cached){stats.cached++;return cached;}if(pendingRenders.has(key))return pendingRenders.get(key);if(jobs.length>=6){stats.skipped++;stats.lastError='QUEUE_FULL';console.warn('[RENDER] QUEUE_FULL');return null;}let resolve;const promise=new Promise(r=>resolve=r);pendingRenders.set(key,promise);jobs.push({key,data,resolve,created:Date.now()});void drainRender();return promise;}
 function renderStatus(){return {...stats,queued:jobs.length,engine:'resvg / Sharp local'};}
-async function renderProbe(){const b=await render({title:'Frio Render',subtitle:'Autodiagnóstico',rows:[['PNG','Teste de inicialização']],scope:'__probe'});console.info('[RENDER_BOOT]',b?'PNG_OK '+b.length+' bytes':'PNG_FALLBACK '+(stats.lastError||'unknown'));return Boolean(b);}
+async function renderProbe(){const b=await render({title:'Frio Render',subtitle:'Autodiagnóstico',rows:[['PNG','Teste de inicialização']],scope:'__probe'});console.info('[RENDER_BOOT]',b?'PNG_OK resvg texto confirmado '+b.length+' bytes':'PNG_FALLBACK '+(stats.lastError||'unknown'));return Boolean(b);}
 const text=content=>({type:10,content:String(content).slice(0,3900)});
 const row=(...components)=>({type:1,components});
 function btn(id,label,style=2){const e=emojis.get(id.split(':').at(-1))||emojis.get('hub');return {type:2,custom_id:'fs:'+id,label:label.slice(0,80),style,...(e?{emoji:{id:e.id,name:e.name,animated:e.animated}}:{})};}

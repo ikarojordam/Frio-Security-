@@ -56,3 +56,39 @@ test('gera PNG compacto com RSS acima do limite anterior',async t=>{
   assert.ok(image);
   assert.equal((await sharp(image).metadata()).width,720);
 });
+
+test('render compartilhado cobre hubs, subpainéis e confirmações',async()=>{
+  const regular=[['Estado','Disponível'],['Configuração','Proteção automática']];
+  const rules=Array.from({length:24},(_,i)=>['Regra '+(i+1),'Desativada']);
+  const logControls=[ui.logGroup(),ui.row(ui.btn('back','Voltar'))];
+  const cases=[
+    ['Central de configuração',regular,[ui.mainNav()]],
+    ['Segurança automática',rules,[ui.menuRules({})]],
+    ['Log Studio',regular,logControls],
+    ['Frio Mind',regular],
+    ['Informações do membro',regular],
+    ['Frio Health',regular],
+    ['Frio Render',regular],
+    ['Incidentes',[]],
+    ['Relatórios',regular],
+    ['Backup automático',regular],
+    ['Desenvolvedores',regular],
+    ['Revisar contestação',regular,[ui.row(ui.btn('back','Voltar'))]],
+  ];
+
+  for(const [title,rows,controls] of cases){
+    const panel=await ui.payload(title,'Configuração do servidor',rows,controls);
+    assert.equal(panel.files.length,1,title);
+    const components=panel.components[0].components;
+    const gallery=components.find(component=>component.type===12);
+    assert.equal(gallery.items[0].media.url,'attachment://'+panel.files[0].name,title);
+    for(const control of controls??[])assert.ok(components.includes(control),title);
+  }
+
+  const confirmation=ui.row(ui.btn('confirm:test','Confirmar'));
+  const count=ui.renderStatus().ok;
+  const panel=await ui.payload('Confirmação','Salvar alteração',regular,[confirmation],{noImage:true});
+  assert.equal(panel.files.length,0);
+  assert.ok(panel.components[0].components.includes(confirmation));
+  assert.equal(ui.renderStatus().ok,count);
+});
