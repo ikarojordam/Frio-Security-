@@ -1,1 +1,21 @@
-{"name":"frio-security-v2","version":"2.0.0-beta.1","private":true,"main":"index.js","scripts":{"start":"node index.js","check":"node --check index.js && node --check security.js && node --check mind.js && node --check panels.js && node --check database.js","test":"node --test mind.js security.js panels.js database.js"},"engines":{"node":">=22.0.0"},"dependencies":{"discord.js":"^14.24.2","@supabase/supabase-js":"^2.86.0","@napi-rs/canvas":"^0.1.80","express":"^5.1.0","ws":"^8.18.3"}}
+{
+  "name": "frio-security-v2",
+  "version": "2.0.0-beta.2",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js && node --check security.js && node --check mind.js && node --check panels.js && node --check database.js",
+    "test": "node --test mind.js security.js panels.js database.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.24.2",
+    "@supabase/supabase-js": "^2.86.0",
+    "express": "^5.1.0",
+    "ws": "^8.18.3",
+    "sharp": "0.34.1"
+  }
+}
